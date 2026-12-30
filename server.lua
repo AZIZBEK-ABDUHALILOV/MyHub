@@ -1,51 +1,24 @@
 
---[[
-    Roblox Lowest Player Server Finder
-    Version: 1.0
-]]
-
 local Players = game:GetService("Players")
+local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
 
-local placeId = game.PlaceId
-local currentJobId = game.JobId
+local function teleportToServer(player, serverId)
+    local options = Instance.new("TeleportOptions")
+    options.ServerInstanceId = serverId
 
-local function findLowestPlayerServer(serverData)
-    local lowestServer = nil
-    local lowestPlayers = math.huge
+    local success, err = pcall(function()
+        TeleportService:TeleportAsync(
+            game.PlaceId,
+            {player},
+            options
+        )
+    end)
 
-    for _, server in ipairs(serverData) do
-        if server.id ~= currentJobId
-            and server.playing < lowestPlayers
-            and server.playing < server.maxPlayers then
-
-            lowestPlayers = server.playing
-            lowestServer = server
-        end
+    if not success then
+        warn("Teleport error:", err)
     end
-
-    return lowestServer
 end
 
-print("================================")
-print(" LOWEST PLAYER SERVER FINDER")
-print("================================")
-print("Place ID:", placeId)
-print("Current Server:", currentJobId)
-
--- Server ma'lumotlarini qabul qilgandan keyin
--- eng kam o'yinchili serverni aniqlash.
-local exampleServers = {
-    {id = "SERVER_1", playing = 10, maxPlayers = 20},
-    {id = "SERVER_2", playing = 3, maxPlayers = 20},
-    {id = "SERVER_3", playing = 15, maxPlayers = 20}
-}
-
-local result = findLowestPlayerServer(exampleServers)
-
-if result then
-    print("Lowest server:", result.id)
-    print("Players:", result.playing)
-else
-    print("No available server found")
-end
+-- Server ID ni server qidirish tizimidan olasan.
+-- Bu funksiya faqat server tomonida ishlaydi.
